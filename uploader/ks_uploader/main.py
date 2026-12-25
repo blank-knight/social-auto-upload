@@ -11,7 +11,7 @@ from patchright.async_api import Page
 from patchright.async_api import Playwright
 from patchright.async_api import async_playwright
 
-from conf import DEBUG_MODE, LOCAL_CHROME_HEADLESS, LOCAL_CHROME_PATH
+from conf import BROWSER_CHANNEL, DEBUG_MODE, LOCAL_CHROME_HEADLESS, LOCAL_CHROME_PATH
 from uploader.base_video import BaseVideoUploader
 from utils.base_social_media import set_init_script
 from utils.files_times import get_absolute_path
@@ -226,7 +226,7 @@ async def cookie_auth(account_file):
         if LOCAL_CHROME_PATH:
             browser = await playwright.chromium.launch(headless=True, executable_path=LOCAL_CHROME_PATH)
         else:
-            browser = await playwright.chromium.launch(headless=True, channel="chromium")
+            browser = await playwright.chromium.launch(headless=True, channel=BROWSER_CHANNEL)
         try:
             context = await browser.new_context(storage_state=account_file)
             context = await set_init_script(context)
@@ -300,7 +300,7 @@ async def get_ks_cookie(
             if LOCAL_CHROME_PATH:
                 browser = await playwright.chromium.launch(headless=headless, executable_path=LOCAL_CHROME_PATH)
             else:
-                browser = await playwright.chromium.launch(headless=headless, channel="chromium")
+                browser = await playwright.chromium.launch(headless=headless, channel=BROWSER_CHANNEL)
             context = await browser.new_context()
             should_close_context = True
         context = await set_init_script(context)
@@ -628,7 +628,7 @@ class KSVideo(KSBaseUploader):
         else:
             browser = await playwright.chromium.launch(
                 headless=self.headless,
-                channel="chromium",
+                channel=BROWSER_CHANNEL,
             )
         context = await browser.new_context(storage_state=self.account_file)
         context = await set_init_script(context)
@@ -889,7 +889,7 @@ class KSNote(KSBaseUploader):
         else:
             browser = await playwright.chromium.launch(
                 headless=self.headless,
-                channel="chromium",
+                channel=BROWSER_CHANNEL,
             )
         context = await browser.new_context(storage_state=self.account_file)
         context = await set_init_script(context)

@@ -4,9 +4,21 @@ import base64
 from pathlib import Path
 import sys
 
-import cv2
-import numpy as np
 import segno
+
+# [声浪 Windows 打包补丁] cv2/numpy 仅用于"终端打印二维码"的解码环节;
+# 声浪打包环境不带 opencv(省 349M), 二维码以 PNG 形式交给应用界面显示。
+# 故改为惰性导入: 无 cv2 时 decode 返回 None, 走既有的 PNG 文件兜底路径。
+
+try:  # 声浪补丁: 允许在无 opencv 环境下 import 本模块
+    import cv2  # type: ignore
+    import numpy as np  # type: ignore
+    _HAS_CV2 = True
+except Exception:  # ImportError 或 DLL 加载失败
+    import types
+    cv2 = types.ModuleType("cv2_stub")  # 空桩占位(运行时不会触达, 见下方早退)
+    np = types.ModuleType("np_stub")
+    _HAS_CV2 = False
 
 
 def build_login_qrcode_path(account_file: str, suffix: str = "login_qrcode") -> Path:
@@ -36,6 +48,8 @@ def remove_qrcode_file(qrcode_path: Path | None) -> bool:
 
 
 def decode_qrcode_from_path(qrcode_path: Path) -> str | None:
+    if not _HAS_CV2:  # 声浪补丁: 无 opencv 时直接走 PNG 兜底, 不解码
+        return None
     # Windows 下 cv2.imread 对中文路径不稳定，优先走 numpy+imdecode
     image = None
     try:

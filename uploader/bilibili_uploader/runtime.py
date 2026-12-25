@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import platform
+import os
 import shutil
 import stat
 import subprocess
@@ -16,6 +17,11 @@ GITHUB_RELEASE_API = "https://api.github.com/repos/biliup/biliup/releases/latest
 
 
 def get_biliup_runtime_root() -> Path:
+    # [声浪 Windows 打包补丁] SAU_TOOLS_ROOT 指向安装包内捆绑的 biliup
+    # (免运行时下 GitHub——国内网络不可靠); 缺省维持上游行为。
+    env_root = os.environ.get("SAU_TOOLS_ROOT", "").strip()
+    if env_root:
+        return Path(env_root) / "biliup"
     return Path.home() / ".social-auto-upload" / "tools" / "biliup"
 
 

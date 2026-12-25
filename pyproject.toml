@@ -7,10 +7,9 @@ name = "social-auto-upload"
 version = "0.1.0"
 description = "Social media auto uploader"
 readme = "README.md"
-requires-python = ">=3.10,<3.13"
+requires-python = ">=3.10,<3.14"
 dependencies = [
   "loguru==0.7.3",
-  "opencv-python>=4.13.0.92",
   "patchright==1.58.2",
   "qrcode==8.2",
   "requests==2.32.3",
@@ -22,6 +21,11 @@ dependencies = [
 sau = "sau_cli:main"
 
 [project.optional-dependencies]
+# [声浪 Windows 打包补丁] opencv 只服务"终端打印二维码"的解码,
+# 声浪打包环境不带(省 349M), 二维码走 PNG→应用界面显示。
+qr-terminal = [
+  "opencv-python>=4.13.0.92",
+]
 web = [
   "Flask[async]==3.1.1",
   "flask-cors==6.0.0",
