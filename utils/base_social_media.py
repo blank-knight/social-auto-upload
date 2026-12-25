@@ -19,6 +19,10 @@ def get_cli_action() -> List[str]:
 
 
 async def set_init_script(context):
-    stealth_js_path = Path(BASE_DIR / "utils/stealth.min.js")
-    await context.add_init_script(path=stealth_js_path)
+    # [声浪] stealth 默认关(上游 issue#307/#325): stealth.min.js 触发 patchright 1.58.2 的
+    # CSP 改写 → blob Web Worker 被拦 → 抖音上传卡 0% 失败; 需要时 SAU_FORCE_STEALTH=1。
+    import os
+    if (os.environ.get("SAU_FORCE_STEALTH") or "") == "1":
+        stealth_js_path = Path(BASE_DIR / "utils/stealth.min.js")
+        await context.add_init_script(path=stealth_js_path)
     return context

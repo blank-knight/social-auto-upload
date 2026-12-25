@@ -981,6 +981,12 @@ class DouYinVideo(DouYinBaseUploader):
         context = await set_init_script(context)
 
         page = await context.new_page()
+        # [声浪] 网络取证: 上传失败排查用(4xx/5xx 响应+请求失败事件)
+        page.on("response", lambda r: douyin_logger.warning(f"[NET] {r.status} {r.url[:160]}") if r.status >= 400 else None)
+        page.on("requestfailed", lambda r: douyin_logger.warning(f"[NET-FAIL] {r.failure} {r.url[:160]}"))
+        page.on("pageerror", lambda e: douyin_logger.warning(f"[JS-ERR] {str(e)[:300]}"))
+        page.on("console", lambda m: douyin_logger.warning(f"[JS-{m.type}] {m.text[:300]}") if m.type in ("error", "warning") else None)
+        page.on("request", lambda r: douyin_logger.info(f"[REQ] {r.method} {r.url[:150]}") if ("upload" in r.url or "video" in r.url or "zendoner" in r.url or "tos" in r.url) and r.url.startswith("http") else None)
         await page.goto("https://creator.douyin.com/creator-micro/content/upload", wait_until="domcontentloaded", timeout=90000)
         douyin_logger.info(_msg("🏃", f"小人开始搬运视频: {self.title}.mp4"))
         douyin_logger.info(_msg("🧭", "小人正在赶往上传主页"))
@@ -1036,6 +1042,12 @@ class DouYinVideo(DouYinBaseUploader):
                 await asyncio.sleep(2)
                 if await page.locator('div.progress-div > div:has-text("上传失败")').count():
                     douyin_logger.error(_msg("😵", "检测到上传失败，小人准备重试"))
+                    # [声浪] 失败现场留证: 截图落 logs/ 便于排查上传失败真实原因
+                    try:
+                        _dbg = BASE_DIR / "logs" / f"dbg_uploadfail_{__import__('time').strftime('%H%M%S')}.png"
+                        await page.screenshot(path=str(_dbg), full_page=True)
+                    except Exception:
+                        pass
                     await self.handle_upload_error(page)
             except Exception:
                 douyin_logger.debug(_msg("🧍", "小人还在等视频上传完成"))
