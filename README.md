@@ -1,5 +1,18 @@
 # social-auto-upload
 
+> **[声浪定制分支]** 本 fork 的 `sl-windows-engine` 分支是 [声浪](https://github.com/blank-knight/zhonghuizhigu-aigc)（AI 视频工作台桌面版）内置的多平台发布引擎线。相对上游的改动见下方「声浪定制改动」；协作开发请读 [DEVELOPMENT.md](./DEVELOPMENT.md)。上游功能文档从下一节开始照常有效。
+
+## 声浪定制改动（sl-windows-engine 分支）
+
+基于上游 `ea11309`，补丁按 commit 就位：
+
+- **Windows 桌面打包适配**（`518f643`）：免 opencv（登录二维码落 PNG 交由应用 UI 显示，砍 349M 依赖）；浏览器通道环境变量化（`SAU_BROWSER_CHANNEL`/`SAU_CHROME_PATH`，打包版指系统 Edge 免捆绑浏览器）；biliup 本地捆绑位（`SAU_TOOLS_ROOT`，免运行时下 GitHub）；平台命令懒加载（入口不再急切 import 全部 19 平台）；`requires-python <3.14`。
+- **登录路径通道补漏**（`b449a13`）：douyin `cookie_auth` 里 dict 句式的 channel 硬编码统一走 `BROWSER_CHANNEL`。
+- **抖音上传卡 0% 死循环修复**（`f1ec940`，对应上游 issue #307/#325）：`stealth.min.js` 改默认不注入（`SAU_FORCE_STEALTH=1` 才开）——stealth 注入会触发 patchright 1.58.2 的 CSP 改写，抖音上传组件的 blob Web Worker 被拦死；配套把 patchright 钉到 `>=1.61`（当前 1.64.4）。另附网络/JS/请求取证钩子与上传失败现场截图（`logs/dbg_*.png`，已 gitignore）。
+
+与上游同步：以上改动均为薄补丁，rebase 到上游新版本时按 commit 逐个过。冲突高发点：`uploader/douyin_uploader/main.py`（上游也在改这段）、`pyproject.toml` 依赖表。
+
+
 ![Python](https://img.shields.io/badge/Python-3.10--3.12-3776AB?logo=python&logoColor=white)
 ![License](https://img.shields.io/github/license/dreammis/social-auto-upload)
 ![Release](https://img.shields.io/github/v/release/dreammis/social-auto-upload?display_name=tag)
