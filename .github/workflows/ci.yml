@@ -1,0 +1,26 @@
+name: CI
+on:
+  push:
+    branches: [sl-windows-engine]
+  pull_request:
+    branches: [sl-windows-engine]
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.11", "3.13"]   # 3.13 = 声浪打包侧实际运行时
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: prepare conf
+        run: cp conf.example.py conf.py
+      - name: install
+        run: |
+          pip install -e . -q
+          pip install -q patchright  # 冒烟只走 import 面, 不装浏览器
+      - name: smoke tests
+        run: python tests/smoke_test.py
