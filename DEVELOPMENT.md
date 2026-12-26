@@ -70,3 +70,25 @@ upstream/main ──merge/rebase──▶ main ──▶ sl-windows-engine（日
 
 上游有值得合入的修复时：`git fetch origin && git rebase origin/main`（在 sl-windows-engine 上），
 冲突集中在 `uploader/douyin_uploader/main.py` 与 `pyproject.toml`。
+
+## 自测检具(协作者必读)
+
+你不需要声浪客户端代码即可完整自测——引擎与声浪之间只有 CLI 契约。
+`scripts/shenglang_harness.py` 用与声浪后端**一字不差的调用序列**驱动引擎:
+
+```bash
+# ① 秒级无浏览器: 参数链/退出码/cookie 路径契约(每次改完必跑)
+python scripts/shenglang_harness.py smoke
+
+# ② 真扫码登录自测(用你自己的小号)
+python scripts/shenglang_harness.py login --platform douyin --account mytest
+
+# ③ 真发布自测(小号发一条, 验证上传链 rc=0)
+python scripts/shenglang_harness.py upload --platform douyin --account mytest \
+    --file demo.mp4 --title "测试" --desc "desc"
+```
+
+契约要点(改坏=声浪端报错):
+- 登录成功必须落 `cookies/<platform>_<account>.json` 且为合法 JSON
+- 成功 rc=0; 失败 rc!=0 且 stderr 有可读中文原因(声浪直接转述给用户)
+- 声浪侧调用入口/参数见检具文件头注释
